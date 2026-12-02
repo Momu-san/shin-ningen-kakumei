@@ -373,11 +373,6 @@ mark{background:#ffe58a;border-radius:3px;padding:0 1px}
       <div class="line"><span>残り</span><b id="gLeft">—</b></div>
       <div class="line"><span>必要なペース</span><b id="gPace">—</b></div>
       <div class="line"><span>ページで見ると</span><b id="gPacePg">—</b></div>
-      <div style="font-size:12px;color:var(--sub);margin-top:6px">あなたの進み具合</div>
-      <div class="bar"><div id="gMine" style="width:0"></div></div>
-      <div style="font-size:12px;color:var(--sub)">今日時点で読んでおきたい目安</div>
-      <div class="bar pace"><div id="gIdeal" style="width:0"></div></div>
-      <div id="gNote" style="font-size:12px;margin-top:6px"></div>
     </section>
   </div>
 
@@ -863,14 +858,6 @@ function renderGoal(n){
   if(left===0) pace="達成済み 🎉";
   else if(days>0){const perWeek=left/days*7; pace= perWeek>=7?`1日 ${(left/days).toFixed(1)} 章`:`週 ${perWeek.toFixed(1)} 章（約${Math.max(1,Math.round(days/left))}日に1章）`;}
   document.getElementById("gPace").textContent=pace;
-  document.getElementById("gMine").style.width=(n/TOTAL*100)+"%";
-  let ideal=0,note="";
-  if(state.start){const span=diffDays(state.start,tg),el=diffDays(state.start,t);ideal=span>0?Math.min(1,Math.max(0,el/span)):1;
-    const idealN=Math.round(ideal*TOTAL);
-    note = n>=idealN ? `<span style="color:var(--ok)">✓ 目安より ${n-idealN} 章リード中！</span>` : `目安まであと ${idealN-n} 章。マイペースで大丈夫！`;}
-  else note="最初の章を読むと、開始日から目安ペースを計算します。";
-  document.getElementById("gIdeal").style.width=(ideal*100)+"%";
-  document.getElementById("gNote").innerHTML=note;
 }
 function renderBadges(){
   document.getElementById("badges").innerHTML=badgeList().map(b=>`<div class="badge ${b.ok?'got':''}"><span class="e">${b.e}</span>${b.t}</div>`).join("");
