@@ -357,7 +357,7 @@ mark{background:#ffe58a;border-radius:3px;padding:0 1px}
 
   <div class="row2">
     <section class="panel">
-      <h2>📅 読書カレンダー<span class="seg" id="heatSeg"><button data-m="ch" class="on">章</button><button data-m="pg">ページ</button></span></h2>
+      <h2>📅 読書カレンダー<span class="seg" id="heatSeg"><button data-m="pg" class="on">ページ</button><button data-m="ch">章</button></span></h2>
       <div class="cal-nav"><button id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button id="calNext" aria-label="次の月">›</button></div>
       <div class="cal" id="heat"></div>
       <div class="cal-sum" id="calSum"></div>
@@ -674,7 +674,7 @@ function render(){
   if(typeof renderMid==="function"&&document.getElementById("midNote"))renderMid();
   document.getElementById("dEnd").textContent=fmtJ(state.end);
 }
-let heatMode="ch";
+let heatMode="pg";
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function renderHeat(){
   const ch=dayCounts(),P=state.pages||{},el=document.getElementById("heat"),g=state.pageGoal||20,t=today();
