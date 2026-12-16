@@ -226,7 +226,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .pg-goal .bar{margin:6px 0 0}
 .pg-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .pg-form input{font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;background:#fff}
-.pg-form input[type=number]{width:90px;text-align:right;font-size:18px;font-weight:700}
+.pg-form #pgIn{width:90px;text-align:right;font-size:18px;font-weight:700}
 .chip{border:none;background:#f3ece4;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink)}
 .chip:active{transform:scale(.95)}
 .pg-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;align-items:end;height:110px}
@@ -354,7 +354,7 @@ mark{background:#ffe58a;border-radius:3px;padding:0 1px}
     </div>
     <div class="pg-form">
       <input type="date" id="pgDate" aria-label="日付">
-      <input type="number" id="pgIn" min="1" inputmode="numeric" placeholder="0" aria-label="ページ数"><span style="font-size:14px">ページ</span>
+      <input type="text" id="pgIn" inputmode="numeric" autocomplete="off" pattern="[0-9０-９]*" placeholder="0" aria-label="ページ数"><span style="font-size:14px">ページ</span>
       <button class="btn btn-red btn-sm" id="pgAdd">＋ 追加</button>
       <button class="btn btn-ghost btn-sm" id="pgSet">この数に修正</button>
     </div>
@@ -382,7 +382,7 @@ mark{background:#ffe58a;border-radius:3px;padding:0 1px}
       <h2>🎯 目標ペース</h2>
       <div class="line"><span>開始日</span><input type="date" id="startIn"></div>
       <div class="line"><span>目標日</span><input type="date" id="target"></div>
-      <div class="line"><span>1日の目標ページ</span><span><input type="number" id="pgGoalIn" min="1" max="999" inputmode="numeric" placeholder="未設定" style="width:72px;font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px;text-align:right"> ページ</span></div>
+      <div class="line"><span>1日の目標ページ</span><span><input type="text" id="pgGoalIn" inputmode="numeric" autocomplete="off" placeholder="未設定" style="width:72px;font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px;text-align:right"> ページ</span></div>
       <div class="line"><span>目標まで</span><b id="gDays">—</b></div>
       <div class="line"><span>残り</span><b id="gLeft">—</b></div>
       <div class="line"><span>必要なペース</span><b id="gPace">—</b></div>
@@ -883,14 +883,15 @@ function setPages(day,val,mode){
   else{const msg=mode==="add"?`${val}ページ追加しました（${dl}：合計${nv}ページ）`:`${dl}を${nv}ページに修正しました`;
     if(news)shopAnnounce(news,msg);else showToast(msg);}
 }
+function numVal(el){const t=String(el.value||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,"");return t;}
 const pgIn=document.getElementById("pgIn");
-document.getElementById("pgAdd").onclick=()=>{const v=+pgIn.value;if(v>0){setPages(pgSel,v,"add");pgIn.value="";}else pgIn.focus();};
-document.getElementById("pgSet").onclick=()=>{if(pgIn.value===""){pgIn.focus();return;}setPages(pgSel,+pgIn.value||0,"set");pgIn.value="";};
+document.getElementById("pgAdd").onclick=()=>{const t=numVal(pgIn),v=+t;if(v>0){pgIn.blur();setPages(pgSel,v,"add");pgIn.value="";}else pgIn.focus();};
+document.getElementById("pgSet").onclick=()=>{const t=numVal(pgIn);if(t===""){pgIn.focus();return;}pgIn.blur();setPages(pgSel,+t,"set");pgIn.value="";};
 pgIn.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("pgAdd").click();});
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>setPages(pgSel,+b.dataset.add,"add"));
 document.getElementById("pgDate").onchange=e=>{if(e.target.value){pgSel=e.target.value;renderPages();}};
 document.getElementById("pgWeek").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){pgSel=b.dataset.day;renderPages();}});
-document.getElementById("pgGoalIn").onchange=e=>{const v=parseInt(e.target.value,10);state.pageGoal=v>0?v:null;state.updatedAt=Date.now();render();queueSave();};
+document.getElementById("pgGoalIn").onchange=e=>{const v=parseInt(numVal(e.target),10);state.pageGoal=v>0?v:null;state.updatedAt=Date.now();render();queueSave();};
 function setStart(v){state.start=v||null;state.updatedAt=Date.now();render();queueSave();showToast(v?`開始日を${fmtJ(v)}にしました`:"開始日をクリアしました",null,true);}
 document.getElementById("dStart").onchange=e=>setStart(e.target.value);
 document.getElementById("startIn").onchange=e=>setStart(e.target.value);
@@ -962,7 +963,7 @@ function showToast(t,memoKey,noUndo){
   document.getElementById("toastMemo").style.display=memoKey?"":"none";
   document.getElementById("toastUndo").style.display=noUndo?"none":"";
   document.getElementById("toastBtns").style.display=(memoKey||!noUndo)?"":"none";
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),memoKey?6000:4000);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),memoKey||!noUndo?7000:4000);
 }
 document.getElementById("toastMemo").onclick=()=>{document.getElementById("toast").classList.remove("show");if(toastKey)openSheet(toastKey);};
 document.getElementById("toastUndo").onclick=()=>{if(!undoSnap)return;state=JSON.parse(undoSnap);state.updatedAt=Date.now();undoSnap=null;render();queueSave();document.getElementById("toast").classList.remove("show");};
@@ -1141,7 +1142,7 @@ function openMid(){
   const nx=nextChapter()||ALL[ALL.length-1];
   openModal(`<div class="big">📖</div><h3>読んだところまで入力</h3>
   <div class="mid-form">
-    <div class="rowf mid-line"><span class="grp"><select id="midVol" aria-label="巻">${VOLS.map((_,i)=>`<option value="${i}" ${i===nx.vi?"selected":""}>${i+1}</option>`).join("")}</select>巻<select id="midCh" aria-label="章"></select>章</span><span class="grp"><input type="number" id="midPage" min="1" inputmode="numeric" placeholder="ページ" aria-label="ページ" style="width:68px;text-align:right">ページまで読んだ</span></div>
+    <div class="rowf mid-line"><span class="grp"><select id="midVol" aria-label="巻">${VOLS.map((_,i)=>`<option value="${i}" ${i===nx.vi?"selected":""}>${i+1}</option>`).join("")}</select>巻<select id="midCh" aria-label="章"></select>章</span><span class="grp"><input type="text" id="midPage" inputmode="numeric" autocomplete="off" placeholder="ページ" aria-label="ページ" style="width:68px;text-align:right">ページまで読んだ</span></div>
     <div style="font-size:12px;margin-top:6px" id="midHint"></div>
     <label style="font-weight:500;display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px"><input type="checkbox" id="midDoneCh" style="width:18px;height:18px">この章を最後まで読み終えた</label>
   </div>
@@ -1151,7 +1152,7 @@ function openMid(){
   const $=id=>document.getElementById(id);
   const fillCh=(sel)=>{const v=+$("midVol").value;$("midCh").innerHTML=VOLS[v].map((n,ci)=>`<option value="${ci}" ${ci===sel?"selected":""}>${n}</option>`).join("");};
   const calc=()=>{
-    const vi=+$("midVol").value,ci=+$("midCh").value,done=$("midDoneCh").checked,bk=chapterBook(vi,ci),raw=$("midPage").value;
+    const vi=+$("midVol").value,ci=+$("midCh").value,done=$("midDoneCh").checked,bk=chapterBook(vi,ci),raw=numVal($("midPage"));
     const keys=[];ALL.forEach(c=>{if(c.vi<vi||(c.vi===vi&&(c.ci<ci||(done&&c.ci===ci))))keys.push(c.key);});
     const pg=raw===""?NaN:Math.round(+raw);
     const ok=pg>=1&&pg<=bk.pages;
@@ -1159,7 +1160,7 @@ function openMid(){
   };
   const prev=()=>{
     const r=calc(),c=ALL.find(x=>x.vi===r.vi&&x.ci===r.ci);
-    const raw=$("midPage").value;
+    const raw=numVal($("midPage"));
     $("midHint").innerHTML=raw!==""&&!r.ok?`<span style="color:var(--red)">1〜${r.bk.pages}の数を入れてください（${r.bk.label}は全${r.bk.pages}ページ）</span>`:`<span style="color:var(--sub)">${r.bk.label}は全${r.bk.pages}ページです。${r.bk.label.includes("30巻")?"上・下それぞれの本のページで入れてください。":""}</span>`;
     const last=r.keys.length?ALL.find(x=>x.key===r.keys[r.keys.length-1]):null;
     $("midPrev").innerHTML=(last?`✓ 第1巻「旭日」〜 第${last.vi+1}巻「${last.name}」の <b>${r.keys.length}章</b>を読了にします`:`✓ 読了になる章はまだありません`)+
@@ -1173,7 +1174,7 @@ function openMid(){
   $("mOk").onclick=()=>{
     const r=calc();
     if(!r.ok){const el=$("midPage");el.style.borderColor="var(--red)";el.focus();
-      if(el.value==="")$("midHint").innerHTML=`<span style="color:var(--red)">ページ数を入れてください（${r.bk.label}は全${r.bk.pages}ページ）</span>`;return;}
+      if(numVal(el)==="")$("midHint").innerHTML=`<span style="color:var(--red)">ページ数を入れてください（${r.bk.label}は全${r.bk.pages}ページ）</span>`;return;}
     const before=snapshot();
     r.keys.forEach(k=>{if(!state.read[k])state.read[k]="pre";});
     state.prePages=r.pages;
